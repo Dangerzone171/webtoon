@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Webtoon Gallery</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            background: #1e1e1e;
+            flex-shrink: 0;
+        }
+
+        header h2 {
+            font-size: 22px;
+            color: #ffcc00;
+        }
+
+        .viewer {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+        }
+
+        .viewer img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .controls {
+            width: 100%;
+            padding: 15px;
+            background: #1e1e1e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: #ffcc00;
+            color: #111;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: white;
+            transform: scale(1.05);
+        }
+
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .counter {
+            font-size: 16px;
+            min-width: 65px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+
+            header h2 {
+                font-size: 18px;
+            }
+
+            .controls {
+                gap: 8px;
+                padding: 12px 5px;
+            }
+
+            button {
+                padding: 11px 14px;
+                font-size: 14px;
+            }
+
+            .counter {
+                font-size: 13px;
+                min-width: 45px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>📖 My Webtoon</h2>
+    </header>
+
+    <!-- Image Viewer -->
+    <div class="viewer">
+        <img id="toonImage" src="" alt="Webtoon Image">
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="controls">
+
+        <button onclick="goHome()">🏠 Home</button>
+
+        <button id="prevBtn" onclick="previousImage()">
+            ❮ Previous
+        </button>
+
+        <span class="counter" id="counter">1 / 17</span>
+
+        <button id="nextBtn" onclick="nextImage()">
+            Next ❯
+        </button>
+
+    </div>
+
+    <script>
+
+        // Google Drive Image Links
+       const images = [
+    "https://drive.google.com/thumbnail?id=1ufLl7h-urhz__NrF7RUU-4TB8iWId_xq&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1e3Dmc3FiIEzWbYCZsQ4ehMrJ3GXCG28f&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1wcW7M3bjN6iNGYR9sMyyb6nK2sxykTcP&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1WDUBUkEOq8lbNvIlzDGi0QJacgGhCrPD&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1mrYM0bB6AzPdIN_O4C1peb54zwYs3anU&sz=w2000",
+    "https://drive.google.com/thumbnail?id=108peSwIbQcMeaIVSvRP1pMN19VGvsb2j&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1VuVZKeKDpbHQfROuAC7_2DY5zrOFpDW2&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1WntiYHYmHsSx4_Yq9SBhMZe6HSxVBL8t&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1n-U0VUmGPxPwLnD1gEChaUEuDLHd7r3F&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1DyYoFHRHvRdKCPTolIFuOI5oAksifmPr&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1uiOScLBhts97wN87SMSxaZvhooul6HXj&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1ocGYRbfRlW4sGaqmtLi4VmQeF9m1yy0-&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1-om0ojFDtIIxWsR20OeGRh8DfnmcY0Ef&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1mla04qcnQ0Og8J24rOxspABM4qLEuzns&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1Y47Lxgxc8am2YlST-9XGJM5feyqQVQO5&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1lMOZCyQMXysvSBW47DMluvCX1_phPE4B&sz=w2000",
+    "https://drive.google.com/thumbnail?id=1zGfpVXYY67NvSv3xWfrI0kegZ-TkANgz&sz=w2000"
+];
+
+        // Total Images
+        const totalImages = images.length;
+
+        // Current Image
+        let currentImage = 0;
+
+        // Display Image
+        function displayImage() {
+
+            const image = document.getElementById("toonImage");
+
+            image.src = images[currentImage];
+
+            document.getElementById("counter").innerText =
+                (currentImage + 1) + " / " + totalImages;
+
+            document.getElementById("prevBtn").disabled =
+                currentImage === 0;
+
+            document.getElementById("nextBtn").disabled =
+                currentImage === totalImages - 1;
+        }
+
+        // Next Image
+        function nextImage() {
+
+            if (currentImage < totalImages - 1) {
+                currentImage++;
+                displayImage();
+            }
+        }
+
+        // Previous Image
+        function previousImage() {
+
+            if (currentImage > 0) {
+                currentImage--;
+                displayImage();
+            }
+        }
+
+        // Home Button
+        function goHome() {
+
+            currentImage = 0;
+            displayImage();
+        }
+
+        // Keyboard Navigation
+        document.addEventListener("keydown", function(event) {
+
+            if (event.key === "ArrowRight") {
+                nextImage();
+            }
+
+            if (event.key === "ArrowLeft") {
+                previousImage();
+            }
+
+            if (event.key === "Home") {
+                goHome();
+            }
+        });
+
+        // Initial Display
+        displayImage();
+
+    </script>
+
+</body>
+</html>
